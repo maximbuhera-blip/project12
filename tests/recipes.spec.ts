@@ -55,3 +55,26 @@ test("AC20 — повідомляє про помилку запису і не �
   await expect(page.getByRole("status")).toContainText("Браузер не зміг зберегти дані");
   await expect.poll(() => page.evaluate(() => localStorage.getItem("foodbook-v1"))).toBe(JSON.stringify({ version: 5 }));
 });
+
+test("головна: показує підсумок тижня", async ({ page }) => {
+  await page.getByRole("navigation").getByRole("button", { name: "Статистика" }).click();
+  await expect(page.getByRole("heading", { name: "Підсумок тижня" })).toBeVisible();
+  await expect(page.getByText("Страв заплановано", { exact: false }).first()).toBeVisible();
+});
+
+test("головна: додає і видаляє заняття з плану дня", async ({ page }) => {
+  await page.getByRole("heading", { name: "План на сьогодні" }).scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "Обрати рецепт" }).click();
+  await page.getByRole("button", { name: /Вівсянка з яблуком і горіхами/ }).click();
+  await expect(page.getByRole("heading", { name: "Вівсянка з яблуком і горіхами" })).toBeVisible();
+  await page.getByRole("button", { name: "Додати до плану" }).click();
+  await expect(page.locator(".today-meal")).toContainText("Вівсянка з яблуком і горіхами");
+  await page.getByRole("button", { name: "Видалити зі плану" }).click();
+  await expect(page.locator(".today-meal")).toHaveCount(0);
+});
+
+test("головна: пошук у швидкому старті показує підбір", async ({ page }) => {
+  await page.getByRole("textbox", { name: "Продукти, які є вдома" }).fill("курка");
+  await page.getByRole("button", { name: "Знайти страви" }).click();
+  await expect(page.locator(".quick-recipe-results .quick-recipe").first()).toBeVisible();
+});
